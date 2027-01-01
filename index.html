@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth bg-black data-light:bg-white motion-reduce:scroll-auto">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Our Veiled Moon</title>
+    <meta name="description" content="Scroll through one real lunar month and see why the Moon changes shape." />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23b3a6d1' d='M12 2a10 10 0 0 1 0 20 7 10 0 0 0 0-20Z'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+Double+Pica:ital@0;1&family=Onest:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <script>
+      // Before anything is drawn, so a saved choice never flashes the other mode
+      try {
+        if (localStorage.getItem('veiled-moon-theme') === 'light') document.documentElement.toggleAttribute('data-light', true);
+      } catch {}
+    </script>
+    <script defer src="js/assets.js"></script>
+    <script defer src="js/main.js"></script>
+  </head>
+  <body class="bg-black in-data-light:bg-white font-sans text-mauve-300 in-data-light:text-mauve-700 antialiased selection:bg-lavender-500 selection:text-white">
+    <canvas id="sky" aria-hidden="true" class="fixed inset-0 h-full w-full opacity-0 transition-opacity duration-1000 data-ready:opacity-100"></canvas>
+    <div aria-hidden="true" class="pointer-events-none fixed inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-black in-data-light:from-white via-black/70 in-data-light:via-white/90 in-data-light:max-lg:via-60% to-transparent lg:inset-y-0 lg:right-auto lg:h-full lg:w-1/2 lg:bg-linear-to-r lg:via-black/40 in-data-light:lg:via-white/40"></div>
+
+    <nav id="dial" aria-label="Phases" class="fixed inset-y-0 left-6 z-20 hidden items-center lg:flex">
+      <ol class="flex flex-col gap-1">
+        <li>
+          <a href="#new" aria-label="New Moon" class="group flex items-center gap-3 rounded-full p-2 text-mauve-500 transition-colors duration-500 hover:text-lavender-300 in-data-light:hover:text-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700 aria-[current=step]:text-lavender-400 in-data-light:aria-[current=step]:text-lavender-700">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="none" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/></svg>
+            <span class="pointer-events-none text-sm text-lavender-200 in-data-light:text-lavender-900 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">New Moon</span>
+          </a>
+        </li>
+        <li>
+          <a href="#waxing-crescent" aria-label="Waxing crescent" class="group flex items-center gap-3 rounded-full p-2 text-mauve-500 transition-colors duration-500 hover:text-lavender-300 in-data-light:hover:text-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700 aria-[current=step]:text-lavender-400 in-data-light:aria-[current=step]:text-lavender-700">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="none" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><path fill="currentColor" d="M12 3A9 9 0 0 1 12 21A6.12 9 0 0 0 12 3Z"/></svg>
+            <span class="pointer-events-none text-sm text-lavender-200 in-data-light:text-lavender-900 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">Waxing crescent</span>
+          </a>
+        </li>
+        <li>
+          <a href="#first-quarter" aria-label="First quarter" class="group flex items-center gap-3 rounded-full p-2 text-mauve-500 transition-colors duration-500 hover:text-lavender-300 in-data-light:hover:text-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700 aria-[current=step]:text-lavender-400 in-data-light:aria-[current=step]:text-lavender-700">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="none" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><path fill="currentColor" d="M12 3A9 9 0 0 1 12 21A0.00 9 0 0 1 12 3Z"/></svg>
+            <span class="pointer-events-none text-sm text-lavender-200 in-data-light:text-lavender-900 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">First quarter</span>
+          </a>
+        </li>
+        <li>
+          <a href="#waxing-gibbous" aria-label="Waxing gibbous" class="group flex items-center gap-3 rounded-full p-2 text-mauve-500 transition-colors duration-500 hover:text-lavender-300 in-data-light:hover:text-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700 aria-[current=step]:text-lavender-400 in-data-light:aria-[current=step]:text-lavender-700">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="none" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><path fill="currentColor" d="M12 3A9 9 0 0 1 12 21A5.76 9 0 0 1 12 3Z"/></svg>
+            <span class="pointer-events-none text-sm text-lavender-200 in-data-light:text-lavender-900 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">Waxing gibbous</span>
+          </a>
+        </li>
+        <li>
+          <a href="#full" aria-label="Full Moon" class="group flex items-center gap-3 rounded-full p-2 text-mauve-500 transition-colors duration-500 hover:text-lavender-300 in-data-light:hover:text-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700 aria-[current=step]:text-lavender-400 in-data-light:aria-[current=step]:text-lavender-700">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="none" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><circle cx="12" cy="12" r="9" fill="currentColor"/></svg>
+            <span class="pointer-events-none text-sm text-lavender-200 in-data-light:text-lavender-900 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">Full Moon</span>
+          </a>
+        </li>
+        <li>
+          <a href="#to-scale" aria-label="Eclipse" class="group flex items-center gap-3 rounded-full p-2 text-mauve-500 transition-colors duration-500 hover:text-lavender-300 in-data-light:hover:text-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700 aria-[current=step]:text-lavender-400 in-data-light:aria-[current=step]:text-lavender-700">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="none" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".25"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>
+            <span class="pointer-events-none text-sm text-lavender-200 in-data-light:text-lavender-900 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">Eclipse</span>
+          </a>
+        </li>
+        <li>
+          <a href="#waning-gibbous" aria-label="Waning gibbous" class="group flex items-center gap-3 rounded-full p-2 text-mauve-500 transition-colors duration-500 hover:text-lavender-300 in-data-light:hover:text-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700 aria-[current=step]:text-lavender-400 in-data-light:aria-[current=step]:text-lavender-700">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="none" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><path fill="currentColor" d="M12 3A9 9 0 0 0 12 21A6.66 9 0 0 0 12 3Z"/></svg>
+            <span class="pointer-events-none text-sm text-lavender-200 in-data-light:text-lavender-900 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">Waning gibbous</span>
+          </a>
+        </li>
+        <li>
+          <a href="#last-quarter" aria-label="Last quarter" class="group flex items-center gap-3 rounded-full p-2 text-mauve-500 transition-colors duration-500 hover:text-lavender-300 in-data-light:hover:text-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700 aria-[current=step]:text-lavender-400 in-data-light:aria-[current=step]:text-lavender-700">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="none" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><path fill="currentColor" d="M12 3A9 9 0 0 0 12 21A0.00 9 0 0 0 12 3Z"/></svg>
+            <span class="pointer-events-none text-sm text-lavender-200 in-data-light:text-lavender-900 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">Last quarter</span>
+          </a>
+        </li>
+        <li>
+          <a href="#waning-crescent" aria-label="Waning crescent" class="group flex items-center gap-3 rounded-full p-2 text-mauve-500 transition-colors duration-500 hover:text-lavender-300 in-data-light:hover:text-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700 aria-[current=step]:text-lavender-400 in-data-light:aria-[current=step]:text-lavender-700">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="none" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><path fill="currentColor" d="M12 3A9 9 0 0 0 12 21A6.30 9 0 0 1 12 3Z"/></svg>
+            <span class="pointer-events-none text-sm text-lavender-200 in-data-light:text-lavender-900 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">Waning crescent</span>
+          </a>
+        </li>
+        <li>
+          <a href="#return" aria-label="New Moon again" class="group flex items-center gap-3 rounded-full p-2 text-mauve-500 transition-colors duration-500 hover:text-lavender-300 in-data-light:hover:text-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700 aria-[current=step]:text-lavender-400 in-data-light:aria-[current=step]:text-lavender-700">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="none" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/></svg>
+            <span class="pointer-events-none text-sm text-lavender-200 in-data-light:text-lavender-900 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">New Moon again</span>
+          </a>
+        </li>
+      </ol>
+    </nav>
+
+    <div id="map" aria-hidden="true" class="group pointer-events-none fixed inset-0 z-20 opacity-0 transition-opacity duration-500 ease-in-out data-open:opacity-100"></div>
+    <template id="map-label">
+      <a target="_blank" rel="noopener" tabindex="-1" draggable="false" class="group/name absolute top-0 left-0 flex items-center gap-1.5 text-xs tracking-wide whitespace-nowrap text-white/85 opacity-0 transition-opacity duration-500 ease-in-out text-shadow-sm/60 data-flip:flex-row-reverse data-near:z-10 data-on:pointer-events-auto data-on:opacity-100 data-on:delay-200 data-on:duration-700">
+        <span class="size-1.5 rounded-full bg-lavender-400 ring-2 ring-black/35"></span>
+        <span class="decoration-white/60 underline-offset-4 transition-colors duration-500 group-hover/name:underline group-data-near/name:text-white">.</span>
+        <span class="pointer-events-none absolute top-full left-0 text-white/80 opacity-0 transition-opacity duration-500 ease-in-out group-data-flip/name:right-0 group-data-flip/name:left-auto group-data-near/name:opacity-100"> · Wikipedia</span>
+      </a>
+      <span class="absolute top-0 left-0 size-1.5 rounded-full bg-lavender-400 opacity-0 ring-2 ring-black/35 transition-opacity duration-500 ease-in-out data-on:opacity-100"></span>
+    </template>
+
+    <div id="about-ring" aria-hidden="true" class="pointer-events-none fixed top-0 left-0 z-20 rounded-full border border-lavender-400/30 in-data-light:border-lavender-700/30 opacity-0 transition-opacity duration-400 ease-in-out data-on:duration-700 data-on:opacity-100"></div>
+    <div id="about" role="status" class="pointer-events-none fixed top-0 left-0 z-30 w-56 rounded-xl border border-lavender-400/15 in-data-light:border-lavender-700/15 bg-black/60 in-data-light:bg-white/70 p-3 text-xs opacity-0 backdrop-blur-md transition-opacity duration-400 ease-in-out data-on:duration-700 data-on:opacity-100">
+      <p class="text-sm text-mauve-300 in-data-light:text-mauve-700"></p>
+      <p class="mt-0.5 text-lavender-400 in-data-light:text-lavender-700"></p>
+      <p class="mt-1.5 leading-relaxed text-pretty text-mauve-400 in-data-light:text-mauve-600"></p>
+      <a target="_blank" rel="noopener" tabindex="-1" class="mt-1.5 inline-block text-lavender-300 in-data-light:text-lavender-700 decoration-lavender-400/50 in-data-light:decoration-lavender-700/40 underline-offset-4">Wikipedia</a>
+    </div>
+
+    <aside id="scope" aria-label="The Moon as seen from Earth" class="group fixed inset-x-6 top-6 z-10 flex items-center gap-5 opacity-0 transition-opacity duration-700 data-open:opacity-100 lg:inset-x-auto lg:top-auto lg:right-12 lg:bottom-10 lg:w-80 lg:flex-col lg:gap-5">
+      <div id="lens" class="size-32 shrink-0 rounded-full border border-lavender-400/50 in-data-light:border-lavender-700/50 sm:size-44 lg:size-44 xl:size-56 2xl:size-80"></div>
+      <div class="text-sm lg:text-center">
+        <p class="text-lavender-300 in-data-light:text-lavender-700">Seen from Earth</p>
+        <p id="out-date" class="mt-1 text-mauve-300 in-data-light:text-mauve-700 tabular-nums"></p>
+        <p class="mt-1 flex flex-wrap gap-x-4 text-mauve-400 in-data-light:text-mauve-600 tabular-nums lg:justify-center">
+          <span id="out-lit"></span>
+          <span id="out-km"></span>
+          <span id="out-stars"></span>
+        </p>
+        <div role="group" aria-label="Hemisphere you are looking from" class="mt-2 -ml-3 flex lg:ml-0 lg:justify-center">
+          <button type="button" data-hemisphere="north" aria-pressed="true" class="cursor-pointer rounded-full px-3 py-2 text-mauve-400 in-data-light:text-mauve-600 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700 aria-pressed:bg-lavender-500/25 in-data-light:aria-pressed:bg-lavender-500/15 aria-pressed:text-lavender-200 in-data-light:aria-pressed:text-lavender-900">Northern</button>
+          <button type="button" data-hemisphere="south" aria-pressed="false" class="cursor-pointer rounded-full px-3 py-2 text-mauve-400 in-data-light:text-mauve-600 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700 aria-pressed:bg-lavender-500/25 in-data-light:aria-pressed:bg-lavender-500/15 aria-pressed:text-lavender-200 in-data-light:aria-pressed:text-lavender-900">Southern</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="fixed bottom-6 left-1/2 z-20 flex -translate-x-1/2 gap-3 lg:bottom-10">
+      <a href="#hero" class="invisible absolute top-1/2 right-full mr-1 -translate-y-1/2 rounded-full p-2 text-xs whitespace-nowrap text-mauve-400 in-data-light:text-mauve-600 opacity-0 transition-all duration-500 ease-in-out hover:text-lavender-200 in-data-light:hover:text-lavender-900 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700 in-data-away:visible in-data-away:opacity-100 sm:mr-3 sm:text-sm">Go to start</a>
+      <button id="play" type="button" class="group flex h-12 cursor-pointer items-center gap-3 rounded-full border border-lavender-400/40 in-data-light:border-lavender-700/40 bg-lavender-950 in-data-light:bg-lavender-100 px-6 text-lavender-200 in-data-light:text-lavender-900 transition-colors duration-300 hover:bg-lavender-900 in-data-light:hover:bg-lavender-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">
+        <svg viewBox="0 0 16 16" aria-hidden="true" class="size-4 group-data-playing:hidden"><path fill="currentColor" d="M4 2.5v11a.6.6 0 0 0 .9.5l9-5.5a.6.6 0 0 0 0-1l-9-5.5a.6.6 0 0 0-.9.5Z"/></svg>
+        <svg viewBox="0 0 16 16" aria-hidden="true" class="hidden size-4 group-data-playing:block"><path fill="currentColor" d="M4 2h2.5v12H4zM9.5 2H12v12H9.5z"/></svg>
+        <span id="play-label">Play</span>
+      </button>
+      <button id="theme" type="button" aria-label="Switch to light mode" class="flex size-12 justify-center cursor-pointer items-center rounded-full border border-lavender-400/40 in-data-light:border-lavender-700/40 bg-lavender-950 in-data-light:bg-lavender-100 text-lavender-200 in-data-light:text-lavender-900 transition-colors duration-300 hover:bg-lavender-900 in-data-light:hover:bg-lavender-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" class="size-5 in-data-light:hidden"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true" class="hidden size-5 in-data-light:block"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+    </div>
+
+    <main class="relative px-6 sm:px-12 lg:pl-32 xl:pl-40">
+      <p id="no-sky" hidden class="fixed inset-x-6 top-6 text-sm text-mauve-400 in-data-light:text-mauve-600">The 3D view needs WebGL, which this browser has turned off or does not support. The story still reads without it.</p>
+
+      <section id="hero" class="group flex min-h-screen items-end pt-96 pb-52 lg:items-center lg:py-64">
+        <div class="w-full max-w-xl opacity-0 transition-opacity duration-1000 group-data-active:opacity-100 motion-reduce:transition-none">
+          <h1 class="font-serif text-4xl whitespace-nowrap text-lavender-300 in-data-light:text-lavender-700 min-[380px]:text-5xl sm:text-7xl">Our Veiled Moon</h1>
+          <p class="mt-6 max-w-md text-lg leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 lg:text-xl">Every month the Moon thins to nothing and fills again. Scroll slowly through one real month, and watch why.</p>
+          <p class="mt-6 max-w-md text-sm leading-relaxed text-pretty text-lavender-300 in-data-light:text-lavender-700">Drag the Moon to turn it and see its map. Point at or tap anything in the sky to learn what it is.</p>
+        </div>
+      </section>
+
+      <section id="three" class="group flex min-h-screen items-end pt-96 pb-52 lg:items-center lg:py-64">
+        <div class="w-full max-w-md opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+          <h2 class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">Three bodies, one light</h2>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-6 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">The Sun makes all the light in this story. Earth and the Moon only catch it. As you scroll, the Moon travels around Earth, and both travel together around the Sun.</p>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-4 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">Here the Sun is drawn small and the gaps are squeezed so that all three fit on your screen. The directions between them are real, and so are the stars behind.</p>
+        </div>
+      </section>
+      <section id="light" class="group flex min-h-screen items-end pt-96 pb-52 lg:items-center lg:py-64">
+        <div class="w-full max-w-md opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+          <h2 class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">Always half lit</h2>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-6 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">Sunlight falls on one half of the Moon at every moment, just as it is always day on one half of Earth. What changes is <a href="https://en.wikipedia.org/wiki/Lunar_phase" target="_blank" rel="noopener" class="underline decoration-lavender-400/50 in-data-light:decoration-lavender-700/40 underline-offset-4 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 hover:decoration-lavender-300 in-data-light:hover:decoration-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">how much of that bright half</a> is turned towards us.</p>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-4 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">It is easy to think that Earth’s shadow carves the crescent. But the shadow, drawn here in lavender, always points directly away from the Sun. For nearly the whole month the Moon is nowhere near it.</p>
+        </div>
+      </section>
+      <section id="new" class="group flex min-h-screen items-end pt-96 pb-52 lg:items-center lg:py-64">
+        <div class="w-full max-w-md opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none flex items-center gap-2 text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-6 shrink-0 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/></svg>
+            16 December 2028
+          </p>
+          <h2 class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">New Moon</h2>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-6 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">The Moon stands on the Sun’s side of the sky. Its bright half faces away from us, so we look towards a <a href="https://en.wikipedia.org/wiki/New_moon" target="_blank" rel="noopener" class="underline decoration-lavender-400/50 in-data-light:decoration-lavender-700/40 underline-offset-4 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 hover:decoration-lavender-300 in-data-light:hover:decoration-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">night side</a> lost in the glare of day.</p>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-4 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">It seldom covers the Sun, because its <a href="https://en.wikipedia.org/wiki/Orbit_of_the_Moon" target="_blank" rel="noopener" class="underline decoration-lavender-400/50 in-data-light:decoration-lavender-700/40 underline-offset-4 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 hover:decoration-lavender-300 in-data-light:hover:decoration-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">orbit is tilted</a> by about five degrees. This month it slips past well below.</p>
+          <dl class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-8 grid grid-cols-3 gap-4 border-t border-lavender-400/30 in-data-light:border-lavender-700/30 pt-5">
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Rises</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">At sunrise</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Highest</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">Midday</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Sets</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">At sunset</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+      <section id="waxing-crescent" class="group flex min-h-screen items-end pt-96 pb-52 lg:items-center lg:py-64">
+        <div class="w-full max-w-md opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none flex items-center gap-2 text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-6 shrink-0 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><path fill="currentColor" d="M12 3A9 9 0 0 1 12 21A6.12 9 0 0 0 12 3Z"/></svg>
+            20 December 2028
+          </p>
+          <h2 class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">Waxing crescent</h2>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-6 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">A few days on, the Moon has moved far enough to show us a sliver of its day side. Look for it in the west after sunset, lit on the right from the northern hemisphere and on the left from the southern.</p>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-4 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">The dark part often glows faintly. That is <a href="https://en.wikipedia.org/wiki/Earthlight" target="_blank" rel="noopener" class="underline decoration-lavender-400/50 in-data-light:decoration-lavender-700/40 underline-offset-4 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 hover:decoration-lavender-300 in-data-light:hover:decoration-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">earthshine</a>: sunlight that has bounced off Earth, touched the Moon, and come back.</p>
+          <dl class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-8 grid grid-cols-3 gap-4 border-t border-lavender-400/30 in-data-light:border-lavender-700/30 pt-5">
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Rises</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">Mid-morning</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Highest</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">Mid-afternoon</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Sets</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">Evening</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+      <section id="first-quarter" class="group flex min-h-screen items-end pt-96 pb-52 lg:items-center lg:py-64">
+        <div class="w-full max-w-md opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none flex items-center gap-2 text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-6 shrink-0 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><path fill="currentColor" d="M12 3A9 9 0 0 1 12 21A0.00 9 0 0 1 12 3Z"/></svg>
+            23 December 2028
+          </p>
+          <h2 class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">First quarter</h2>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-6 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">A quarter of the way around, the Moon sits at a right angle to the Sun. We see half of its day side and half of its night side, split by an almost straight line.</p>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-4 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">Look back at Earth’s shadow. It points a full quarter-turn away from the Moon, and yet half the Moon is dark. That darkness is simply <a href="https://en.wikipedia.org/wiki/Lunar_day" target="_blank" rel="noopener" class="underline decoration-lavender-400/50 in-data-light:decoration-lavender-700/40 underline-offset-4 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 hover:decoration-lavender-300 in-data-light:hover:decoration-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">lunar night</a>.</p>
+          <dl class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-8 grid grid-cols-3 gap-4 border-t border-lavender-400/30 in-data-light:border-lavender-700/30 pt-5">
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Rises</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">Midday</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Highest</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">Sunset</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Sets</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">Midnight</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+      <section id="waxing-gibbous" class="group flex min-h-screen items-end pt-96 pb-52 lg:items-center lg:py-64">
+        <div class="w-full max-w-md opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none flex items-center gap-2 text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-6 shrink-0 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><path fill="currentColor" d="M12 3A9 9 0 0 1 12 21A5.76 9 0 0 1 12 3Z"/></svg>
+            27 December 2028
+          </p>
+          <h2 class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">Waxing gibbous</h2>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-6 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">More than half is lit, and more each night. The line between day and night is called the <a href="https://en.wikipedia.org/wiki/Terminator_(solar)" target="_blank" rel="noopener" class="underline decoration-lavender-400/50 in-data-light:decoration-lavender-700/40 underline-offset-4 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 hover:decoration-lavender-300 in-data-light:hover:decoration-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">terminator</a>. Along it the Sun is rising on the Moon, and low light throws long shadows from every crater rim.</p>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-4 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">In 1609 <a href="https://en.wikipedia.org/wiki/Galileo_Galilei" target="_blank" rel="noopener" class="underline decoration-lavender-400/50 in-data-light:decoration-lavender-700/40 underline-offset-4 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 hover:decoration-lavender-300 in-data-light:hover:decoration-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">Galileo</a> watched points of light appear beyond that line. He understood that they were mountaintops catching the sunrise, and used their distance to estimate how tall they were.</p>
+          <dl class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-8 grid grid-cols-3 gap-4 border-t border-lavender-400/30 in-data-light:border-lavender-700/30 pt-5">
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Rises</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">Afternoon</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Highest</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">Evening</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Sets</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">Before dawn</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+      <section id="full" class="group flex min-h-screen items-end pt-96 pb-52 lg:items-center lg:py-64">
+        <div class="w-full max-w-md opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none flex items-center gap-2 text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-6 shrink-0 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><circle cx="12" cy="12" r="9" fill="currentColor"/></svg>
+            31 December 2028
+          </p>
+          <h2 class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">Full Moon</h2>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-6 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">Now Earth lies between the Sun and the Moon, and the <a href="https://en.wikipedia.org/wiki/Full_moon" target="_blank" rel="noopener" class="underline decoration-lavender-400/50 in-data-light:decoration-lavender-700/40 underline-offset-4 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 hover:decoration-lavender-300 in-data-light:hover:decoration-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">whole day side</a> is turned towards us. The Moon rises as the Sun sets and stays up all night.</p>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-4 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">You might expect Earth to block the light. In most months the tilted orbit carries the full Moon above or below the shadow. This month, it does not.</p>
+          <dl class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-8 grid grid-cols-3 gap-4 border-t border-lavender-400/30 in-data-light:border-lavender-700/30 pt-5">
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Rises</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">At sunset</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Highest</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">Midnight</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Sets</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">At sunrise</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+      <div aria-hidden="true" class="h-screen"></div>
+      <section id="to-scale" class="group flex min-h-screen items-end pt-96 pb-52 lg:items-center lg:py-64">
+        <div class="w-full max-w-md opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">New Year’s Eve, 14:00 UTC</p>
+          <h2 class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">The true distance</h2>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-6 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">Before the shadow arrives, here is the <a href="https://en.wikipedia.org/wiki/Lunar_distance" target="_blank" rel="noopener" class="underline decoration-lavender-400/50 in-data-light:decoration-lavender-700/40 underline-offset-4 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 hover:decoration-lavender-300 in-data-light:hover:decoration-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">gap</a> at its real size. About thirty Earths would fit between us and the Moon.</p>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-4 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">Earth’s shadow reaches across all of it, narrowing as it goes. Where the Moon crosses, the darkest part is a little over two and a half Moons wide.</p>
+        </div>
+      </section>
+      <div aria-hidden="true" class="h-screen"></div>
+      <div aria-hidden="true" class="h-screen"></div>
+      <section id="veil" class="group flex min-h-screen items-end pt-96 pb-52 lg:items-center lg:py-64">
+        <div class="w-full max-w-md opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">Partial eclipse</p>
+          <h2 class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">The veil</h2>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-6 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">At 15:07 UTC the Moon’s leading edge enters the <a href="https://en.wikipedia.org/wiki/Umbra,_penumbra_and_antumbra" target="_blank" rel="noopener" class="underline decoration-lavender-400/50 in-data-light:decoration-lavender-700/40 underline-offset-4 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 hover:decoration-lavender-300 in-data-light:hover:decoration-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">umbra</a>, the full shadow of Earth. For the next hour the dark bite grows.</p>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-4 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">This is the one time Earth’s shadow shapes the Moon. Its edge is always curved, and more than two thousand years ago <a href="https://en.wikipedia.org/wiki/Aristotle" target="_blank" rel="noopener" class="underline decoration-lavender-400/50 in-data-light:decoration-lavender-700/40 underline-offset-4 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 hover:decoration-lavender-300 in-data-light:hover:decoration-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">Aristotle</a> took that curve as evidence that Earth is a sphere.</p>
+        </div>
+      </section>
+      <section id="totality" class="group flex min-h-screen items-end pt-96 pb-52 lg:items-center lg:py-64">
+        <div class="w-full max-w-md opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">Greatest eclipse, 16:52 UTC</p>
+          <h2 class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">Totality</h2>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-6 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">For 72 minutes the whole Moon <a href="https://en.wikipedia.org/wiki/Lunar_eclipse" target="_blank" rel="noopener" class="underline decoration-lavender-400/50 in-data-light:decoration-lavender-700/40 underline-offset-4 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 hover:decoration-lavender-300 in-data-light:hover:decoration-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">lies inside the shadow</a>, and still it does not vanish. Earth’s air bends a little sunlight inward and <a href="https://en.wikipedia.org/wiki/Rayleigh_scattering" target="_blank" rel="noopener" class="underline decoration-lavender-400/50 in-data-light:decoration-lavender-700/40 underline-offset-4 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 hover:decoration-lavender-300 in-data-light:hover:decoration-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">scatters away the blue</a>, leaving red.</p>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-4 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">It is the light of every sunrise and every sunset on Earth at that moment, falling on the Moon together.</p>
+        </div>
+      </section>
+      <section id="emerging" class="group flex min-h-screen items-end pt-96 pb-52 lg:items-center lg:py-64">
+        <div class="w-full max-w-md opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">Partial eclipse, 18:05 UTC</p>
+          <h2 class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">The light returns</h2>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-6 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">At 17:28 UTC the edge that darkened first slides back into sunlight. Over the next 69 minutes the curve of Earth’s shadow crosses the Moon and is gone.</p>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-4 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">Nothing on the Moon has changed. It has only passed through a place where Earth stood in front of the Sun. The <a href="https://en.wikipedia.org/wiki/June_2029_lunar_eclipse" target="_blank" rel="noopener" class="underline decoration-lavender-400/50 in-data-light:decoration-lavender-700/40 underline-offset-4 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 hover:decoration-lavender-300 in-data-light:hover:decoration-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">next total eclipse</a> of the Moon follows in June 2029.</p>
+        </div>
+      </section>
+      <div aria-hidden="true" class="h-screen"></div>
+      <section id="waning-gibbous" class="group flex min-h-screen items-end pt-96 pb-52 lg:items-center lg:py-64">
+        <div class="w-full max-w-md opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none flex items-center gap-2 text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-6 shrink-0 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><path fill="currentColor" d="M12 3A9 9 0 0 0 12 21A6.66 9 0 0 0 12 3Z"/></svg>
+            4 January 2029
+          </p>
+          <h2 class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">Waning gibbous</h2>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-6 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">Past full, the order reverses. The edge that brightened first is the first to darken, because the Sun is now setting there.</p>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-4 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">The Moon rises later each night, by about fifty minutes on average, and lingers in the morning sky after the Sun is up.</p>
+          <dl class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-8 grid grid-cols-3 gap-4 border-t border-lavender-400/30 in-data-light:border-lavender-700/30 pt-5">
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Rises</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">Evening</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Highest</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">After midnight</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Sets</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">Mid-morning</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+      <section id="last-quarter" class="group flex min-h-screen items-end pt-96 pb-52 lg:items-center lg:py-64">
+        <div class="w-full max-w-md opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none flex items-center gap-2 text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-6 shrink-0 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><path fill="currentColor" d="M12 3A9 9 0 0 0 12 21A0.00 9 0 0 0 12 3Z"/></svg>
+            7 January 2029
+          </p>
+          <h2 class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">Last quarter</h2>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-6 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">Another right angle, on the other side of Earth. The half that was dark at first quarter is now the bright one.</p>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-4 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">Earth and the Moon move around the Sun together, and at last quarter the Moon is leading the way. In about three and a half hours, Earth will reach the place where the Moon is now.</p>
+          <dl class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-8 grid grid-cols-3 gap-4 border-t border-lavender-400/30 in-data-light:border-lavender-700/30 pt-5">
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Rises</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">Midnight</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Highest</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">Sunrise</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Sets</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">Midday</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+      <section id="waning-crescent" class="group flex min-h-screen items-end pt-96 pb-52 lg:items-center lg:py-64">
+        <div class="w-full max-w-md opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none flex items-center gap-2 text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-6 shrink-0 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><path fill="currentColor" d="M12 3A9 9 0 0 0 12 21A6.30 9 0 0 1 12 3Z"/></svg>
+            11 January 2029
+          </p>
+          <h2 class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">Waning crescent</h2>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-6 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">The last of the light is a thin curve, low in the east before dawn. It has swapped sides since the waxing crescent, and its bright edge still faces the Sun.</p>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-4 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">Earthshine returns too. From the Moon, Earth would now look almost full.</p>
+          <dl class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-8 grid grid-cols-3 gap-4 border-t border-lavender-400/30 in-data-light:border-lavender-700/30 pt-5">
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Rises</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">Before dawn</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Highest</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">Mid-morning</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Sets</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">Afternoon</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+      <section id="return" class="group flex min-h-screen items-end pt-96 pb-52 lg:items-center lg:py-64">
+        <div class="w-full max-w-md opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none flex items-center gap-2 text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-6 shrink-0 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/></svg>
+            14 January 2029
+          </p>
+          <h2 class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">New again</h2>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-6 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">It has been <a href="https://en.wikipedia.org/wiki/Lunar_month" target="_blank" rel="noopener" class="underline decoration-lavender-400/50 in-data-light:decoration-lavender-700/40 underline-offset-4 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 hover:decoration-lavender-300 in-data-light:hover:decoration-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">29 and a half days</a>. The Moon took only about 27.3 to circle Earth once, but Earth moved on around the Sun in the meantime, so the Moon needed two more days to line up again.</p>
+          <p class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-4 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">This time it passes close enough to <a href="https://en.wikipedia.org/wiki/Solar_eclipse_of_January_14,_2029" target="_blank" rel="noopener" class="underline decoration-lavender-400/50 in-data-light:decoration-lavender-700/40 underline-offset-4 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 hover:decoration-lavender-300 in-data-light:hover:decoration-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">hide part of the Sun</a> from North America. Two weeks ago Earth’s shadow fell on the Moon, and now the Moon’s falls on Earth.</p>
+          <dl class="transition-opacity duration-300 data-past:opacity-0 motion-reduce:transition-none mt-8 grid grid-cols-3 gap-4 border-t border-lavender-400/30 in-data-light:border-lavender-700/30 pt-5">
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Rises</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">At sunrise</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Highest</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">Midday</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-mauve-400 in-data-light:text-mauve-600">Sets</dt>
+              <dd class="mt-1 text-sm text-lavender-200 in-data-light:text-lavender-900 lg:text-base">At sunset</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="outro" class="group flex min-h-screen items-end pt-96 pb-52 lg:items-center lg:py-64">
+        <div class="w-full max-w-md opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+          <h2 class="font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">Look up tonight</h2>
+          <p class="mt-6 text-base leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">Wherever the Moon is, its bright side is pointing at the Sun. Find one and you can picture the other, even after it has set.</p>
+          <details class="mt-8 border-t border-lavender-400/30 in-data-light:border-lavender-700/30 pt-5">
+            <summary class="cursor-pointer text-lavender-300 in-data-light:text-lavender-700 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">What is real here, and what is not</summary>
+            <ul class="mt-4 space-y-3 text-sm leading-relaxed text-mauve-300 in-data-light:text-mauve-700">
+              <li>Positions, tilts, phases and the eclipse are computed for each moment from 25 November 2028 to 15 January 2029 with Astronomy Engine.</li>
+              <li>The 8,777 stars come from the Yale Bright Star Catalogue, each with its own place, brightness and colour. Mercury, Venus, Mars, Jupiter and Saturn are there too.</li>
+              <li>Star distances come from the HYG database. Distances to far-off stars are uncertain, so they are rounded.</li>
+              <li>Names on the Moon and their positions are the official ones, from the International Astronomical Union. While the map shows, the whole Moon is lit so that you can read it.</li>
+              <li>A camera could not catch stars and a sunlit Moon together. They are brightened here, as are earthshine and the red of totality.</li>
+              <li>Except during the eclipse, the Moon is drawn eleven times closer than it is. The Sun is always drawn nearer, and it is far smaller than life in the wide views. Earth and the Moon keep their true sizes relative to each other.</li>
+              <li>In light mode the sky is a negative, like a printed star chart: white space, black stars and a black Sun.</li>
+              <li>Away from the eclipse, Earth’s spin is slowed so that it does not blur as you scroll.</li>
+              <li>The Moon’s surface comes from NASA’s Lunar Reconnaissance Orbiter: its camera for the colour and its laser altimeter for the relief. Earth is NASA’s Blue Marble. The Milky Way’s outline is from d3-celestial.</li>
+            </ul>
+          </details>
+          <a href="#hero" class="mt-8 inline-block rounded-full bg-lavender-500/25 in-data-light:bg-lavender-500/15 px-5 py-3 text-lavender-200 in-data-light:text-lavender-900 transition-colors hover:bg-lavender-500/40 in-data-light:hover:bg-lavender-500/25 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">Go to start</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

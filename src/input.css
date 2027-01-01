@@ -1,0 +1,41 @@
+@import 'tailwindcss' source(none);
+@source '../index.html';
+@source './main.js'; /* classes toggled from scripts */
+@source './hover.js';
+
+/* The two typefaces and the primary colour. Everything else is stock Tailwind. */
+@theme {
+  --font-sans: 'Onest', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'IM Fell Double Pica', 'Iowan Old Style', Georgia, serif;
+
+  /* A soft, greyed lavender. Change the last two numbers of each line (strength and hue) to retune it. */
+  --color-lavender-100: oklch(0.955 0.018 300);
+  --color-lavender-200: oklch(0.895 0.036 300);
+  --color-lavender-300: oklch(0.825 0.058 300);
+  --color-lavender-400: oklch(0.745 0.076 299);
+  --color-lavender-500: oklch(0.64 0.082 299);
+  --color-lavender-700: oklch(0.47 0.088 298);
+  --color-lavender-900: oklch(0.32 0.062 297);
+  --color-lavender-950: oklch(0.235 0.045 296);
+}
+
+/* The sweep between dark and light mode, which utilities cannot express */
+@property --sweep {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+@keyframes sweep {
+  from { --sweep: 0%; }
+  to { --sweep: 145%; }
+}
+[data-sweep] *,
+[data-sweep] { transition: none !important; }
+[data-sweep]::view-transition { pointer-events: none; }
+[data-sweep]::view-transition-image-pair(root) { isolation: auto; }
+[data-sweep]::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+[data-sweep]::view-transition-new(root) {
+  animation: sweep 1.4s cubic-bezier(0.45, 0, 0.35, 1) both;
+  mix-blend-mode: normal;
+  mask-image: radial-gradient(farthest-corner at var(--sweep-x) var(--sweep-y), #000 calc(var(--sweep) - 45%), transparent var(--sweep));
+}

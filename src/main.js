@@ -103,6 +103,7 @@ function markActive(p) {
 
 /** On narrow screens the view from Earth sits at the top, so each line of text leaves before reaching it. */
 let past = [];
+const panels = sections.map((s) => s.querySelector('[data-panel]'));
 function clearScope() {
   const on = innerWidth < 1024 && scope.hasAttribute('data-open');
   const edge = on ? scope.getBoundingClientRect().bottom + 12 : -Infinity;
@@ -110,6 +111,11 @@ function clearScope() {
   for (const el of past) if (!lines.includes(el)) el.removeAttribute('data-past');
   for (const el of lines) el.toggleAttribute('data-past', el.getBoundingClientRect().top < edge);
   past = lines;
+  // The soft panel behind the text on phones stops there too. Neighbours count, as they are still fading.
+  for (let i = Math.max(0, active - 1); i <= Math.min(LAST, active + 1); i++) {
+    const panel = panels[i];
+    panel.style.setProperty('--clear', `${Math.max(0, Math.round(edge - panel.getBoundingClientRect().top))}px`);
+  }
 }
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });

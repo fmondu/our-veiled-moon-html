@@ -336,7 +336,7 @@ function makeGlobe(camera, moon, size) {
   const axis = new V();
   const c = new V();
   const spin = { x: 0, y: 0 }; // radians a second, about the screen's axes
-  const owed = { x: 0, y: 0 }; // turned by the hand but not yet by the Moon, which follows a few hundredths of a second behind
+  let trail = []; // where the hand has been in the last moments, for the speed of a throw
   let held = null;
   let disc = { x: 0, y: 0, r: 0 };
   let open = false; // whether the map is showing: from the first turn until the page scrolls
@@ -388,27 +388,31 @@ function makeGlobe(camera, moon, size) {
     start = { x: e.clientX, y: e.clientY };
     held = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp };
     spin.x = spin.y = 0;
+    trail = [held];
     cursor(e);
   });
   addEventListener('pointermove', (e) => {
     if (e.isPrimary) pointer = at(e);
     if (open) invalidate();
     if (held && e.pointerId === held.id) {
-      const x = (e.clientX - held.x) / disc.r;
-      const y = (e.clientY - held.y) / disc.r;
-      const dt = Math.max(0.008, (e.timeStamp - held.at) / 1000);
-      open = true;
-      owed.x += x;
-      owed.y += y;
-      spin.x += (x / dt - spin.x) * 0.35;
-      spin.y += (y / dt - spin.y) * 0.35;
+      rotate((e.clientX - held.x) / disc.r, (e.clientY - held.y) / disc.r); // at once, so that it never trails the hand
       held = { id: held.id, x: e.clientX, y: e.clientY, at: e.timeStamp };
+      trail = [...trail.filter((t) => held.at - t.at < 90), held];
       invalidate();
     } else if (e.pointerType === 'mouse') cursor(e);
   });
   const release = (e) => {
     if (!held || e.pointerId !== held.id) return;
-    if (e.type === 'pointercancel' || e.timeStamp - held.at > 80 || calm.matches) spin.x = spin.y = 0;
+    const [first] = trail;
+    const time = (held.at - first.at) / 1000;
+    if (e.type !== 'pointercancel' && e.timeStamp - held.at < 80 && time > 0.004 && !calm.matches) {
+      // It goes on at the speed of the hand, within reason
+      const x = (held.x - first.x) / disc.r / time;
+      const y = (held.y - first.y) / disc.r / time;
+      const ease = Math.min(1, 9 / Math.hypot(x, y));
+      spin.x = x * ease || 0;
+      spin.y = y * ease || 0;
+    }
     held = null;
     cursor(e);
     invalidate();
@@ -422,7 +426,11 @@ function makeGlobe(camera, moon, size) {
     else spin.x = way * 0.9;
     invalidate();
   });
-  hero.classList.add('touch-pan-y'); // sideways drags turn the Moon, upward swipes still scroll
+  // A finger that lands on the Moon turns it, whichever way it goes. Anywhere else, it scrolls the page.
+  const keep = (e) => {
+    if (held && e.touches.length === 1 && e.cancelable) e.preventDefault();
+  };
+  for (const el of [hero, $('#map')]) el.addEventListener('touchmove', keep, { passive: false });
 
   return {
     turned,
@@ -446,22 +454,11 @@ function makeGlobe(camera, moon, size) {
       const goal = open ? 1 : 0;
       const lighting = lamp.value !== goal;
       // A steady count; the shader shapes it into a dawn. A slow frame may not skip part of it.
-      const pace = calm.matches ? 1 : Math.min(dt, 0.04) / (open ? 1.8 : 0.9);
+      const pace = calm.matches ? 1 : Math.min(dt, 0.04) / (open ? 1.3 : 0.9);
       lamp.value = open ? Math.min(1, lamp.value + pace) : Math.max(0, lamp.value - pace);
-      return follows(dt) || turnStep(dt) || lighting;
+      return turnStep(dt) || lighting;
     },
   };
-
-  /** Hands over what is owed, most of it at once, so that the first touch and uneven fingers do not jolt the Moon. */
-  function follows(dt) {
-    if (shown > 0.015) owed.x = owed.y = 0;
-    if (!owed.x && !owed.y) return false;
-    const part = calm.matches || Math.hypot(owed.x, owed.y) < 0.0005 ? 1 : 1 - Math.exp(-dt * 28);
-    rotate(owed.x * part, owed.y * part);
-    owed.x *= 1 - part;
-    owed.y *= 1 - part;
-    return true;
-  }
 
   function turnStep(dt) {
       if (shown > 0.015) {

@@ -163,7 +163,7 @@ export function makeHover(card, ring, scene) {
     const top = y - card.offsetHeight / 2;
     const clamp = (v, max) => Math.max(16, Math.min(max - 16, v));
     // On narrow screens there is no room beside it, so the card sits above the play button instead
-    const [cx, cy] = s.width < 1024 ? [(s.width - card.offsetWidth) / 2, s.height - card.offsetHeight - 96] : [left, top];
+    const [cx, cy] = s.width < 1024 ? [(s.width - card.offsetWidth) / 2, innerHeight - card.offsetHeight - 96] : [left, top];
     card.style.translate = `${clamp(cx, s.width - card.offsetWidth)}px ${clamp(cy, s.height - card.offsetHeight)}px`;
   }
 

@@ -82,9 +82,11 @@ function measure() {
     return r.top + scrollY + r.height / 2;
   });
 }
+/** Half the screen height with the phone's address bar tucked away, so that the story holds still as the bar comes and goes. */
+const middle = () => (canvas.clientHeight || innerHeight) / 2;
 /** Scroll position as a fractional section index. */
 function progress(top = scrollY) {
-  const y = top + innerHeight / 2;
+  const y = top + middle();
   let i = 0;
   while (i < centres.length - 2 && y > centres[i + 1]) i++;
   return Math.max(0, Math.min(centres.length - 1, i + (y - centres[i]) / (centres[i + 1] - centres[i])));
@@ -106,11 +108,14 @@ function markActive(p) {
  * position alone, never time or which section is active, so nothing that has gone can come back while scrolling on.
  */
 const stories = sections.map((s) => s.firstElementChild);
+const cleared = [];
 function clearScope() {
   const edge = draw && innerWidth < 1024 ? scope.getBoundingClientRect().bottom + 28 : -Infinity;
   for (let i = Math.max(0, active - 1); i <= Math.min(LAST, active + 1); i++) {
-    const clear = Math.max(0, edge - stories[i].getBoundingClientRect().top);
-    stories[i].style.setProperty('--clear', `${clear.toFixed(1)}px`);
+    const clear = `${Math.max(0, edge - stories[i].getBoundingClientRect().top).toFixed(1)}px`;
+    if (cleared[i] === clear) continue; // each change makes the browser repaint the text
+    cleared[i] = clear;
+    stories[i].style.setProperty('--clear', clear);
   }
 }
 
@@ -248,7 +253,7 @@ const glide = (v) => v - (0.6 * Math.sin(2 * Math.PI * v)) / (2 * Math.PI);
 
 function scrollFor(p) {
   const i = Math.min(LAST - 1, Math.floor(p));
-  return centres[i] + (centres[i + 1] - centres[i]) * (p - i) - innerHeight / 2;
+  return centres[i] + (centres[i + 1] - centres[i]) * (p - i) - middle();
 }
 function start() {
   const from = progress() > LAST - 0.02 ? 0 : progress();
@@ -494,6 +499,7 @@ function createScene(assets) {
     stars.material.uniforms.px.value = dpr;
     camera.aspect = width / height;
     measure();
+    if (draw && shown !== null) draw(shown); // resizing wipes the canvas, so repaint before the browser can show it empty
     invalidate();
   }
   new ResizeObserver(resize).observe(canvas);

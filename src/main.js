@@ -101,20 +101,16 @@ function markActive(p) {
   links.forEach((a) => (a === current ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
 }
 
-/** On narrow screens the view from Earth sits at the top, so each line of text leaves before reaching it. */
-let past = [];
-const panels = sections.map((s) => s.querySelector('[data-panel]'));
+/**
+ * On narrow screens the view from Earth sits at the top, so the story fades out just below it. The fade follows
+ * position alone, never time or which section is active, so nothing that has gone can come back while scrolling on.
+ */
+const stories = sections.map((s) => s.firstElementChild);
 function clearScope() {
-  const on = innerWidth < 1024 && scope.hasAttribute('data-open');
-  const edge = on ? scope.getBoundingClientRect().bottom + 12 : -Infinity;
-  const lines = on && active >= 0 ? [...sections[active].firstElementChild.children] : [];
-  for (const el of past) if (!lines.includes(el)) el.removeAttribute('data-past');
-  for (const el of lines) el.toggleAttribute('data-past', el.getBoundingClientRect().top < edge);
-  past = lines;
-  // The soft panel behind the text on phones stops there too. Neighbours count, as they are still fading.
+  const edge = draw && innerWidth < 1024 ? scope.getBoundingClientRect().bottom + 28 : -Infinity;
   for (let i = Math.max(0, active - 1); i <= Math.min(LAST, active + 1); i++) {
-    const panel = panels[i];
-    panel.style.setProperty('--clear', `${Math.max(0, Math.round(edge - panel.getBoundingClientRect().top))}px`);
+    const clear = Math.max(0, edge - stories[i].getBoundingClientRect().top);
+    stories[i].style.setProperty('--clear', `${clear.toFixed(1)}px`);
   }
 }
 

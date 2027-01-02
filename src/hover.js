@@ -19,7 +19,7 @@ const WORDS = 'p, h1, h2, dl, li, summary, a, button, #scope, #about'; // readin
 const WAIT_MS = 180;
 const FADE_MS = 400; // as long as the card takes to fade away
 
-/** `scene()` gives { camera, width, height, f, moon, earth, sun, path, busy } for the picture on screen. */
+/** `scene()` gives { camera, width, height, tall, f, moon, earth, sun, path, busy } for the picture on screen. */
 export function makeHover(card, ring, scene) {
   const [name, facts, note, link] = card.children;
   const at = new Vector3();
@@ -104,7 +104,7 @@ export function makeHover(card, ring, scene) {
       }
     }
 
-    const scale = s.height / 2 / Math.tan((s.camera.fov * RAD) / 2);
+    const scale = s.tall / 2 / Math.tan((s.camera.fov * RAD) / 2);
     for (const o of clusters) {
       const p = place(s, o.dir, true);
       const r = Math.max(18, Math.tan(o.reach * RAD) * scale);

@@ -82,8 +82,9 @@ function measure() {
     return r.top + scrollY + r.height / 2;
   });
 }
-/** Half the screen height with the phone's address bar tucked away, so that the story holds still as the bar comes and goes. */
-const middle = () => (canvas.clientHeight || innerHeight) / 2;
+/** As tall as the screen with the phone's address bar showing. Unlike innerHeight it never changes while scrolling. */
+const frame = $('#frame');
+const middle = () => frame.clientHeight / 2;
 /** Scroll position as a fractional section index. */
 function progress(top = scrollY) {
   const y = top + middle();
@@ -104,19 +105,22 @@ function markActive(p) {
 }
 
 /**
- * On narrow screens the view from Earth sits at the top, so the story fades out just below it. The fade follows
- * position alone, never time or which section is active, so nothing that has gone can come back while scrolling on.
+ * On narrow screens the view from Earth sits at the top, so the story has to fade out below it. A strip of the same sky
+ * is laid over the text there, with a soft lower edge. Nothing about it depends on the scroll position, which phones
+ * report late, so the text slips behind it smoothly.
  */
-const stories = sections.map((s) => s.firstElementChild);
-const cleared = [];
-function clearScope() {
-  const edge = draw && innerWidth < 1024 ? scope.getBoundingClientRect().bottom + 28 : -Infinity;
-  for (let i = Math.max(0, active - 1); i <= Math.min(LAST, active + 1); i++) {
-    const clear = `${Math.max(0, edge - stories[i].getBoundingClientRect().top).toFixed(1)}px`;
-    if (cleared[i] === clear) continue; // each change makes the browser repaint the text
-    cleared[i] = clear;
-    stories[i].style.setProperty('--clear', clear);
-  }
+const hood = $('#hood');
+const hoodInk = hood.getContext('2d');
+let hoodTall = 0;
+function sizeHood() {
+  hoodTall = innerWidth < 1024 ? Math.ceil(scope.getBoundingClientRect().bottom + 28) : 0;
+  hood.style.height = `${hoodTall}px`;
+  hood.width = hoodTall ? canvas.width : 0;
+  hood.height = Math.round((hoodTall * canvas.width) / canvas.clientWidth);
+}
+/** Copies the top of the scene, in the same breath as drawing it. */
+function paintHood() {
+  if (hoodTall) hoodInk.drawImage(canvas, 0, 0, hood.width, hood.height, 0, 0, hood.width, hood.height);
 }
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
@@ -230,7 +234,7 @@ function tick(now) {
     if (u === 1) melt = null;
     else moving = true;
   }
-  clearScope();
+  if (draw) paintHood();
   if (globe?.label()) moving = true;
   hover?.update();
   if (moving) invalidate();
@@ -332,13 +336,13 @@ function makeGlobe(camera, moon, size) {
 
   const ready = () => shown !== null && shown < 0.06 && !play;
   const outline = () => {
-    const [w, h] = size();
+    const [w, h, tall] = size();
     const distance = camera.position.distanceTo(moon.position);
     c.copy(moon.position).project(camera);
     disc = {
       x: ((c.x + 1) / 2) * w,
       y: ((1 - c.y) / 2) * h,
-      r: (Math.tan(Math.asin(MOON_R / distance)) / Math.tan((camera.fov * Math.PI) / 360)) * (h / 2),
+      r: (Math.tan(Math.asin(MOON_R / distance)) / Math.tan((camera.fov * Math.PI) / 360)) * (tall / 2),
     };
   };
   const over = (e) => {
@@ -486,20 +490,27 @@ function createScene(assets) {
   const telescope = new THREE.PerspectiveCamera(0.66, 1, 20, 100);
 
   let width = 0;
-  let height = 0;
+  let height = 0; // of the canvas, which reaches behind the phone's address bar
+  let tall = 0; // of the part above that bar, which the picture is composed for
   let wide = true;
   function resize() {
     width = canvas.clientWidth;
     height = canvas.clientHeight;
+    tall = frame.clientHeight;
     wide = width >= 1024;
     // At least 1.5 samples per pixel on large screens, to keep crater shadows smooth
     const dpr = Math.min(Math.max(devicePixelRatio || 1, wide ? 1.5 : 1), 2);
     renderer.setPixelRatio(dpr);
     renderer.setSize(width, height, false);
     stars.material.uniforms.px.value = dpr;
-    camera.aspect = width / height;
+    camera.aspect = width / tall;
     measure();
-    if (draw && shown !== null) draw(shown); // resizing wipes the canvas, so repaint before the browser can show it empty
+    sizeHood();
+    // Resizing wipes the canvas, so repaint before the browser can show it empty
+    if (draw && shown !== null) {
+      draw(shown);
+      paintHood();
+    }
     invalidate();
   }
   new ResizeObserver(resize).observe(canvas);
@@ -519,7 +530,7 @@ function createScene(assets) {
     sprite.visible = z > radius * 1.5 && sprite.material.opacity > 0.005; // never for something behind the camera
     if (!sprite.visible) return;
     const edge = (v, way) => Math.tan(Math.atan2(v, z) + way * Math.asin(Math.min(1, radius / Math.hypot(v, z))));
-    const gap = (22 * 2 * Math.tan((camera.fov * Math.PI) / 360)) / height; // 22 pixels below the outline
+    const gap = (22 * 2 * Math.tan((camera.fov * Math.PI) / 360)) / tall; // 22 pixels below the outline
     sprite.position
       .set(((edge(tmp.x, -1) + edge(tmp.x, 1)) / 2) * z, (edge(tmp.y, -1) - gap) * z, -z)
       .applyMatrix4(camera.matrixWorld);
@@ -540,6 +551,7 @@ function createScene(assets) {
   );
   sheet.frustumCulled = false;
   const lightbox = new THREE.Scene().add(sheet);
+  for (const scene of [space, lightbox]) renderer.compile(scene, camera); // ready before they are first needed
   const size = new THREE.Vector2();
   const cover = (opacity) => {
     sheet.material.uniforms.opacity.value = opacity;
@@ -562,7 +574,7 @@ function createScene(assets) {
     show: cover,
   };
 
-  globe = makeGlobe(camera, moon, () => [width, height]);
+  globe = makeGlobe(camera, moon, () => [width, height, tall]);
 
   if (canvas.clientWidth >= 1024 && renderer.capabilities.maxTextureSize >= 8192 && !navigator.connection?.saveData) {
     sharpenMoon(moon, renderer).then(invalidate, () => {}); // the standard maps stay if this fails
@@ -604,9 +616,9 @@ function createScene(assets) {
     orbit.material.uniforms.opacity.value = f.orbit;
 
     // On narrow screens the scene sits below the eyepiece
-    if (!wide) camera.setViewOffset(width, height, width * (0.05 * f.names - 0.18 * f.scope * (1 - far)), height * (0.2 - 0.03 * f.scope - 0.1 * far), width, height);
+    if (!wide) camera.setViewOffset(width, tall, width * (0.05 * f.names - 0.18 * f.scope * (1 - far)), tall * (0.2 - 0.03 * f.scope - 0.1 * far), width, height);
     // On wide ones it sits to the right, a little further for the large opening Moon
-    else camera.setViewOffset(width, height, -width * (0.17 + (0.07 + 0.25 * squat() + (width < 1280 ? 0.04 : 0)) * (1 - THREE.MathUtils.smoothstep(p, 0, 1))), height * 0.09, width, height);
+    else camera.setViewOffset(width, tall, -width * (0.17 + (0.07 + 0.25 * squat() + (width < 1280 ? 0.04 : 0)) * (1 - THREE.MathUtils.smoothstep(p, 0, 1))), tall * 0.09, width, height);
     camera.position.copy(f.eye);
     camera.up.copy(UP);
     camera.lookAt(tmp.copy(f.eye).add(f.aim));
@@ -619,7 +631,7 @@ function createScene(assets) {
     sun.userData.setLight(LIGHT.value > 0.5);
     for (const l of labels) {
       l.material.color.set('#dcd6e9').lerp(DARK_LABEL, LIGHT.value);
-      l.scale.set((128 / height) * 0.69, (32 / height) * 0.69, 1);
+      l.scale.set((128 / tall) * 0.69, (32 / tall) * 0.69, 1);
     }
 
     if (Math.abs(f.t - planetsFor) > 21600000) {
@@ -628,7 +640,7 @@ function createScene(assets) {
       stars.userData.setPlanets(planets);
     }
 
-    now = { camera, width, height, f: { ...f, planets }, moon, earth, sun, path };
+    now = { camera, width, height, tall, f: { ...f, planets }, moon, earth, sun, path };
 
     write(out.date, `${dateFormat.format(Math.round(f.t / 60000) * 60000).replace(' at ', ', ')} UTC`);
     const along = -s.moon.dot(s.sunDir);
@@ -671,8 +683,12 @@ invalidate();
       Promise.race([document.fonts.load('500 30px Onest'), new Promise((r) => setTimeout(r, 1500))]).catch(() => {}),
     ]);
     draw = createScene(assets);
+    // Draw every scene once, unseen, so that the first scroll does not wait for the graphics chip to get ready
+    for (let p = 0; p <= LAST; p++) draw(p);
     draw(progress());
+    paintHood();
     canvas.toggleAttribute('data-ready', true);
+    hood.toggleAttribute('data-ready', true);
   } catch (error) {
     console.error(error);
     $('#no-sky').hidden = false;

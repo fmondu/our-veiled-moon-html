@@ -10,17 +10,18 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+Double+Pica:ital@0;1&family=Onest:wght@400;500&display=swap" />
-    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/styles.css?v=28587f76e3" />
     <script>
       // Before anything is drawn, so a saved choice never flashes the other mode
       try {
         if (localStorage.getItem('veiled-moon-theme') === 'light') document.documentElement.toggleAttribute('data-light', true);
       } catch {}
     </script>
-    <script defer src="js/assets.js"></script>
-    <script defer src="js/main.js"></script>
+    <script defer src="js/assets.js?v=ca98e4e011"></script>
+    <script defer src="js/main.js?v=a6ad1fb0f3"></script>
   </head>
   <body class="bg-black in-data-light:bg-white font-sans text-mauve-300 in-data-light:text-mauve-700 antialiased selection:bg-lavender-500 selection:text-white">
+    <div id="frame" aria-hidden="true" class="pointer-events-none invisible fixed top-0 left-0 h-svh w-px"></div>
     <canvas id="sky" aria-hidden="true" class="fixed inset-x-0 top-0 h-lvh w-full opacity-0 transition-opacity duration-1000 data-ready:opacity-100"></canvas>
     <div aria-hidden="true" class="pointer-events-none fixed inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-black in-data-light:from-white via-black/70 in-data-light:via-white/90 in-data-light:max-lg:via-60% to-transparent lg:inset-y-0 lg:right-auto lg:h-full lg:w-1/2 lg:bg-linear-to-r lg:via-black/40 in-data-light:lg:via-white/40"></div>
 
@@ -107,6 +108,8 @@
       <a target="_blank" rel="noopener" tabindex="-1" class="mt-1.5 inline-block text-lavender-300 in-data-light:text-lavender-700 decoration-lavender-400/50 in-data-light:decoration-lavender-700/40 underline-offset-4">Wikipedia</a>
     </div>
 
+    <canvas id="hood" aria-hidden="true" class="pointer-events-none fixed inset-x-0 top-0 z-5 w-full mask-[linear-gradient(to_top,transparent,black_2.5rem)] opacity-0 transition-opacity duration-1000 data-ready:opacity-100 lg:hidden"></canvas>
+
     <aside id="scope" aria-label="The Moon as seen from Earth" class="group fixed inset-x-6 top-6 z-10 flex items-center gap-5 opacity-0 transition-opacity duration-700 data-open:opacity-100 lg:inset-x-auto lg:top-auto lg:right-12 lg:bottom-10 lg:w-80 lg:flex-col lg:gap-5">
       <div id="lens" class="size-24 min-[360px]:size-32 shrink-0 rounded-full border border-lavender-400/50 in-data-light:border-lavender-700/50 sm:size-44 lg:size-44 xl:size-56 2xl:size-80"></div>
       <div class="text-xs whitespace-nowrap sm:text-sm lg:text-center">
@@ -124,7 +127,7 @@
       </div>
     </aside>
 
-    <div aria-hidden="true" class="pointer-events-none fixed inset-x-0 bottom-0 z-10 h-28 bg-linear-to-t from-black in-data-light:from-white from-60% to-transparent sm:hidden"></div>
+    <div aria-hidden="true" class="pointer-events-none fixed inset-x-0 -bottom-32 z-10 h-60 bg-linear-to-t from-black in-data-light:from-white from-80% to-transparent sm:hidden"></div>
     <div class="fixed bottom-6 left-1/2 z-20 flex -translate-x-1/2 gap-3 lg:bottom-10">
       <a href="#hero" class="invisible -mr-3 max-w-0 self-center overflow-hidden rounded-md py-2 text-xs whitespace-nowrap text-mauve-400 in-data-light:text-mauve-600 opacity-0 transition-all duration-500 ease-in-out hover:text-lavender-200 in-data-light:hover:text-lavender-900 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700 motion-reduce:transition-none in-data-away:visible in-data-away:mr-0 in-data-away:max-w-24 in-data-away:px-2 in-data-away:opacity-100 sm:text-sm">Go to start</a>
       <button id="play" type="button" class="group flex h-12 cursor-pointer items-center gap-3 rounded-md bg-lavender-950 in-data-light:bg-lavender-100 px-6 text-lavender-200 in-data-light:text-lavender-900 transition-colors duration-300 hover:bg-lavender-900 in-data-light:hover:bg-lavender-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">
@@ -141,8 +144,8 @@
     <main class="relative px-6 sm:px-12 lg:pl-32 xl:pl-40">
       <p id="no-sky" hidden class="fixed inset-x-6 top-6 text-sm text-mauve-400 in-data-light:text-mauve-600">The 3D view needs WebGL, which this browser has turned off or does not support. The story still reads without it.</p>
 
-      <section id="hero" class="group flex min-h-screen items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
-        <div class="relative isolate w-full max-w-150 sm:max-w-xl max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 max-lg:mask-[linear-gradient(transparent_calc(var(--clear,0px)-2.5rem),black_var(--clear,0px))] opacity-0 transition-opacity duration-1000 group-data-active:opacity-100 motion-reduce:transition-none">
+      <section id="hero" class="group flex min-h-svh items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
+        <div class="relative isolate w-full max-w-150 sm:max-w-xl max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 opacity-0 transition-opacity duration-1000 group-data-active:opacity-100 motion-reduce:transition-none">
           <div data-panel aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 rounded-md bg-lavender-950/60 in-data-light:bg-lavender-100/75 sm:hidden"></div>
           <h1 class="font-serif text-4xl whitespace-nowrap text-lavender-300 in-data-light:text-lavender-700 min-[380px]:text-5xl sm:text-7xl">Our Veiled Moon</h1>
           <p class="mt-4 max-w-md text-sm leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:mt-6 sm:text-lg lg:text-xl">Every month the Moon thins to nothing and fills again. Scroll slowly through one real month, and watch why.</p>
@@ -150,24 +153,24 @@
         </div>
       </section>
 
-      <section id="three" class="group flex min-h-screen items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
-        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 max-lg:mask-[linear-gradient(transparent_calc(var(--clear,0px)-2.5rem),black_var(--clear,0px))] opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+      <section id="three" class="group flex min-h-svh items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
+        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
           <div data-panel aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 rounded-md bg-lavender-950/60 in-data-light:bg-lavender-100/75 sm:hidden"></div>
           <h2 class="mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">Three bodies, one light</h2>
           <p class="mt-4 sm:mt-6 text-sm leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">The Sun makes all the light in this story. Earth and the Moon only catch it. As you scroll, the Moon travels around Earth, and both travel together around the Sun.</p>
           <p class="mt-3 sm:mt-4 text-sm leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">Here the Sun is drawn small and the gaps are squeezed so that all three fit on your screen. The directions between them are real, and so are the stars behind.</p>
         </div>
       </section>
-      <section id="light" class="group flex min-h-screen items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
-        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 max-lg:mask-[linear-gradient(transparent_calc(var(--clear,0px)-2.5rem),black_var(--clear,0px))] opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+      <section id="light" class="group flex min-h-svh items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
+        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
           <div data-panel aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 rounded-md bg-lavender-950/60 in-data-light:bg-lavender-100/75 sm:hidden"></div>
           <h2 class="mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">Always half lit</h2>
           <p class="mt-4 sm:mt-6 text-sm leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">Sunlight falls on one half of the Moon at every moment, just as it is always day on one half of Earth. What changes is <a href="https://en.wikipedia.org/wiki/Lunar_phase" target="_blank" rel="noopener" class="underline decoration-lavender-400/50 in-data-light:decoration-lavender-700/40 underline-offset-4 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 hover:decoration-lavender-300 in-data-light:hover:decoration-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">how much of that bright half</a> is turned towards us.</p>
           <p class="mt-3 sm:mt-4 text-sm leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">It is easy to think that Earth’s shadow carves the crescent. But the shadow, drawn here in lavender, always points directly away from the Sun. For nearly the whole month the Moon is nowhere near it.</p>
         </div>
       </section>
-      <section id="new" class="group flex min-h-screen items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
-        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 max-lg:mask-[linear-gradient(transparent_calc(var(--clear,0px)-2.5rem),black_var(--clear,0px))] opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+      <section id="new" class="group flex min-h-svh items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
+        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
           <div data-panel aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 rounded-md bg-lavender-950/60 in-data-light:bg-lavender-100/75 sm:hidden"></div>
           <p class="flex items-center gap-2 text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">
             <svg viewBox="0 0 24 24" aria-hidden="true" class="size-6 shrink-0 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/></svg>
@@ -192,8 +195,8 @@
           </dl>
         </div>
       </section>
-      <section id="waxing-crescent" class="group flex min-h-screen items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
-        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 max-lg:mask-[linear-gradient(transparent_calc(var(--clear,0px)-2.5rem),black_var(--clear,0px))] opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+      <section id="waxing-crescent" class="group flex min-h-svh items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
+        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
           <div data-panel aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 rounded-md bg-lavender-950/60 in-data-light:bg-lavender-100/75 sm:hidden"></div>
           <p class="flex items-center gap-2 text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">
             <svg viewBox="0 0 24 24" aria-hidden="true" class="size-6 shrink-0 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><path fill="currentColor" d="M12 3A9 9 0 0 1 12 21A6.12 9 0 0 0 12 3Z"/></svg>
@@ -218,8 +221,8 @@
           </dl>
         </div>
       </section>
-      <section id="first-quarter" class="group flex min-h-screen items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
-        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 max-lg:mask-[linear-gradient(transparent_calc(var(--clear,0px)-2.5rem),black_var(--clear,0px))] opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+      <section id="first-quarter" class="group flex min-h-svh items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
+        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
           <div data-panel aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 rounded-md bg-lavender-950/60 in-data-light:bg-lavender-100/75 sm:hidden"></div>
           <p class="flex items-center gap-2 text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">
             <svg viewBox="0 0 24 24" aria-hidden="true" class="size-6 shrink-0 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><path fill="currentColor" d="M12 3A9 9 0 0 1 12 21A0.00 9 0 0 1 12 3Z"/></svg>
@@ -244,8 +247,8 @@
           </dl>
         </div>
       </section>
-      <section id="waxing-gibbous" class="group flex min-h-screen items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
-        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 max-lg:mask-[linear-gradient(transparent_calc(var(--clear,0px)-2.5rem),black_var(--clear,0px))] opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+      <section id="waxing-gibbous" class="group flex min-h-svh items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
+        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
           <div data-panel aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 rounded-md bg-lavender-950/60 in-data-light:bg-lavender-100/75 sm:hidden"></div>
           <p class="flex items-center gap-2 text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">
             <svg viewBox="0 0 24 24" aria-hidden="true" class="size-6 shrink-0 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><path fill="currentColor" d="M12 3A9 9 0 0 1 12 21A5.76 9 0 0 1 12 3Z"/></svg>
@@ -270,8 +273,8 @@
           </dl>
         </div>
       </section>
-      <section id="full" class="group flex min-h-screen items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
-        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 max-lg:mask-[linear-gradient(transparent_calc(var(--clear,0px)-2.5rem),black_var(--clear,0px))] opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+      <section id="full" class="group flex min-h-svh items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
+        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
           <div data-panel aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 rounded-md bg-lavender-950/60 in-data-light:bg-lavender-100/75 sm:hidden"></div>
           <p class="flex items-center gap-2 text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">
             <svg viewBox="0 0 24 24" aria-hidden="true" class="size-6 shrink-0 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><circle cx="12" cy="12" r="9" fill="currentColor"/></svg>
@@ -297,8 +300,8 @@
         </div>
       </section>
       <div aria-hidden="true" class="h-screen"></div>
-      <section id="to-scale" class="group flex min-h-screen items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
-        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 max-lg:mask-[linear-gradient(transparent_calc(var(--clear,0px)-2.5rem),black_var(--clear,0px))] opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+      <section id="to-scale" class="group flex min-h-svh items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
+        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
           <div data-panel aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 rounded-md bg-lavender-950/60 in-data-light:bg-lavender-100/75 sm:hidden"></div>
           <p class="text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">New Year’s Eve, 14:00 UTC</p>
           <h2 class="mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">The true distance</h2>
@@ -308,8 +311,8 @@
       </section>
       <div aria-hidden="true" class="h-screen"></div>
       <div aria-hidden="true" class="h-screen"></div>
-      <section id="veil" class="group flex min-h-screen items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
-        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 max-lg:mask-[linear-gradient(transparent_calc(var(--clear,0px)-2.5rem),black_var(--clear,0px))] opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+      <section id="veil" class="group flex min-h-svh items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
+        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
           <div data-panel aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 rounded-md bg-lavender-950/60 in-data-light:bg-lavender-100/75 sm:hidden"></div>
           <p class="text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">Partial eclipse</p>
           <h2 class="mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">The Veil</h2>
@@ -317,8 +320,8 @@
           <p class="mt-3 sm:mt-4 text-sm leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">This is the one time Earth’s shadow shapes the Moon. Its edge is always curved, and more than two thousand years ago <a href="https://en.wikipedia.org/wiki/Aristotle" target="_blank" rel="noopener" class="underline decoration-lavender-400/50 in-data-light:decoration-lavender-700/40 underline-offset-4 transition-colors hover:text-lavender-200 in-data-light:hover:text-lavender-900 hover:decoration-lavender-300 in-data-light:hover:decoration-lavender-700 focus-visible:outline-2 focus-visible:outline-lavender-400 in-data-light:focus-visible:outline-lavender-700">Aristotle</a> took that curve as evidence that Earth is a sphere.</p>
         </div>
       </section>
-      <section id="totality" class="group flex min-h-screen items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
-        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 max-lg:mask-[linear-gradient(transparent_calc(var(--clear,0px)-2.5rem),black_var(--clear,0px))] opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+      <section id="totality" class="group flex min-h-svh items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
+        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
           <div data-panel aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 rounded-md bg-lavender-950/60 in-data-light:bg-lavender-100/75 sm:hidden"></div>
           <p class="text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">Greatest eclipse, 16:52 UTC</p>
           <h2 class="mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">Totality</h2>
@@ -326,8 +329,8 @@
           <p class="mt-3 sm:mt-4 text-sm leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">It is the light of every sunrise and every sunset on Earth at that moment, falling on the Moon together.</p>
         </div>
       </section>
-      <section id="emerging" class="group flex min-h-screen items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
-        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 max-lg:mask-[linear-gradient(transparent_calc(var(--clear,0px)-2.5rem),black_var(--clear,0px))] opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+      <section id="emerging" class="group flex min-h-svh items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
+        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
           <div data-panel aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 rounded-md bg-lavender-950/60 in-data-light:bg-lavender-100/75 sm:hidden"></div>
           <p class="text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">Partial eclipse, 18:05 UTC</p>
           <h2 class="mt-3 font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">The light returns</h2>
@@ -336,8 +339,8 @@
         </div>
       </section>
       <div aria-hidden="true" class="h-screen"></div>
-      <section id="waning-gibbous" class="group flex min-h-screen items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
-        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 max-lg:mask-[linear-gradient(transparent_calc(var(--clear,0px)-2.5rem),black_var(--clear,0px))] opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+      <section id="waning-gibbous" class="group flex min-h-svh items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
+        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
           <div data-panel aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 rounded-md bg-lavender-950/60 in-data-light:bg-lavender-100/75 sm:hidden"></div>
           <p class="flex items-center gap-2 text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">
             <svg viewBox="0 0 24 24" aria-hidden="true" class="size-6 shrink-0 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><path fill="currentColor" d="M12 3A9 9 0 0 0 12 21A6.66 9 0 0 0 12 3Z"/></svg>
@@ -362,8 +365,8 @@
           </dl>
         </div>
       </section>
-      <section id="last-quarter" class="group flex min-h-screen items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
-        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 max-lg:mask-[linear-gradient(transparent_calc(var(--clear,0px)-2.5rem),black_var(--clear,0px))] opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+      <section id="last-quarter" class="group flex min-h-svh items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
+        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
           <div data-panel aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 rounded-md bg-lavender-950/60 in-data-light:bg-lavender-100/75 sm:hidden"></div>
           <p class="flex items-center gap-2 text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">
             <svg viewBox="0 0 24 24" aria-hidden="true" class="size-6 shrink-0 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><path fill="currentColor" d="M12 3A9 9 0 0 0 12 21A0.00 9 0 0 0 12 3Z"/></svg>
@@ -388,8 +391,8 @@
           </dl>
         </div>
       </section>
-      <section id="waning-crescent" class="group flex min-h-screen items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
-        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 max-lg:mask-[linear-gradient(transparent_calc(var(--clear,0px)-2.5rem),black_var(--clear,0px))] opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+      <section id="waning-crescent" class="group flex min-h-svh items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
+        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
           <div data-panel aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 rounded-md bg-lavender-950/60 in-data-light:bg-lavender-100/75 sm:hidden"></div>
           <p class="flex items-center gap-2 text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">
             <svg viewBox="0 0 24 24" aria-hidden="true" class="size-6 shrink-0 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/><path fill="currentColor" d="M12 3A9 9 0 0 0 12 21A6.30 9 0 0 1 12 3Z"/></svg>
@@ -414,8 +417,8 @@
           </dl>
         </div>
       </section>
-      <section id="return" class="group flex min-h-screen items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
-        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 max-lg:mask-[linear-gradient(transparent_calc(var(--clear,0px)-2.5rem),black_var(--clear,0px))] opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+      <section id="return" class="group flex min-h-svh items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
+        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
           <div data-panel aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 rounded-md bg-lavender-950/60 in-data-light:bg-lavender-100/75 sm:hidden"></div>
           <p class="flex items-center gap-2 text-sm font-medium text-lavender-400 in-data-light:text-lavender-700">
             <svg viewBox="0 0 24 24" aria-hidden="true" class="size-6 shrink-0 transition-transform duration-1500 ease-in-out in-data-south:-rotate-180 motion-reduce:transition-none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-opacity=".5"/></svg>
@@ -441,8 +444,8 @@
         </div>
       </section>
 
-      <section id="outro" class="group flex min-h-screen items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
-        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 max-lg:mask-[linear-gradient(transparent_calc(var(--clear,0px)-2.5rem),black_var(--clear,0px))] opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
+      <section id="outro" class="group flex min-h-svh items-end pt-96 pb-36 sm:pb-52 lg:items-center lg:py-64">
+        <div class="relative isolate w-full max-w-118 sm:max-w-md max-sm:-mx-3 max-sm:-my-5 max-sm:w-[calc(100%+1.5rem)] max-sm:px-3 max-sm:py-5 opacity-0 lg:max-w-sm xl:max-w-md 2xl:max-w-lg transition-opacity duration-700 group-data-active:opacity-100 motion-reduce:transition-none">
           <div data-panel aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 rounded-md bg-lavender-950/60 in-data-light:bg-lavender-100/75 sm:hidden"></div>
           <h2 class="font-serif text-3xl whitespace-nowrap text-lavender-100 in-data-light:text-lavender-950 sm:text-5xl lg:text-4xl xl:text-5xl">Look up tonight</h2>
           <p class="mt-6 text-sm leading-relaxed text-pretty text-mauve-300 in-data-light:text-mauve-700 sm:text-lg">Wherever the Moon is, its bright side is pointing at the Sun. Find one and you can picture the other, even after it has set.</p>

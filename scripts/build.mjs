@@ -1,6 +1,7 @@
 // Bundles src/main.js and packs the textures and star catalogue into one script,
 // so index.html works when it is opened straight from disk.
 import { build } from 'esbuild';
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const pack = {
@@ -32,3 +33,8 @@ await build({
   outfile: 'js/main.js',
   legalComments: 'linked',
 });
+
+// Tags each link with its file's fingerprint, so a browser never pairs a new page with an old saved style or script
+const tag = (file) => createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10);
+const page = readFileSync('index.html', 'utf8');
+writeFileSync('index.html', page.replace(/(href|src)="((?:css|js)\/[\w-]+\.(?:css|js))(?:\?v=\w+)?"/g, (_, name, file) => `${name}="${file}?v=${tag(file)}"`));

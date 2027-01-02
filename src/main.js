@@ -107,20 +107,29 @@ function markActive(p) {
 /**
  * On narrow screens the view from Earth sits at the top, so the story has to fade out below it. A strip of the same sky
  * is laid over the text there, with a soft lower edge. Nothing about it depends on the scroll position, which phones
- * report late, so the text slips behind it smoothly.
+ * report late, so the text slips behind it smoothly. While that view is away the strip is too, and the text runs on up
+ * to a short one, the brim, at the very top.
  */
 const hood = $('#hood');
 const hoodInk = hood.getContext('2d');
+const brim = $('#brim');
+const brimInk = brim.getContext('2d');
 let hoodTall = 0;
 function sizeHood() {
   hoodTall = innerWidth < 1024 ? Math.ceil(scope.getBoundingClientRect().bottom + 28) : 0;
   hood.style.height = `${hoodTall}px`;
   hood.width = hoodTall ? canvas.width : 0;
   hood.height = Math.round((hoodTall * canvas.width) / canvas.clientWidth);
+  brim.width = hood.width;
+  brim.height = Math.round((brim.clientHeight * canvas.width) / canvas.clientWidth);
 }
 /** Copies the top of the scene, in the same breath as drawing it. */
 function paintHood() {
-  if (hoodTall) hoodInk.drawImage(canvas, 0, 0, hood.width, hood.height, 0, 0, hood.width, hood.height);
+  if (!hoodTall) return;
+  for (const ink of [hoodInk, brimInk]) {
+    const { width, height } = ink.canvas;
+    ink.drawImage(canvas, 0, 0, width, height, 0, 0, width, height);
+  }
 }
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
@@ -327,10 +336,12 @@ function makeGlobe(camera, moon, size) {
   const axis = new V();
   const c = new V();
   const spin = { x: 0, y: 0 }; // radians a second, about the screen's axes
+  const owed = { x: 0, y: 0 }; // turned by the hand but not yet by the Moon, which follows a few hundredths of a second behind
   let held = null;
   let disc = { x: 0, y: 0, r: 0 };
   let open = false; // whether the map is showing: from the first turn until the page scrolls
   let pointer = null;
+  let named = false; // whether any name is still fading
   const lamp = moon.material.uniforms.lamp;
   const map = makeMap($('#map'), $('#map-label'));
 
@@ -386,7 +397,9 @@ function makeGlobe(camera, moon, size) {
       const x = (e.clientX - held.x) / disc.r;
       const y = (e.clientY - held.y) / disc.r;
       const dt = Math.max(0.008, (e.timeStamp - held.at) / 1000);
-      rotate(x, y);
+      open = true;
+      owed.x += x;
+      owed.y += y;
       spin.x += (x / dt - spin.x) * 0.35;
       spin.y += (y / dt - spin.y) * 0.35;
       held = { id: held.id, x: e.clientX, y: e.clientY, at: e.timeStamp };
@@ -418,21 +431,37 @@ function makeGlobe(camera, moon, size) {
     ready,
     /** Places the names once the frame is drawn. */
     label() {
+      if (!open && lamp.value === 0 && !named) return false;
       outline();
       const [width, height] = size();
-      return map.update(open, { moon, camera, width, height }, disc, pointer);
+      // The names wait until there is light to read them by
+      named = map.update(open && lamp.value > 0.45, { moon, camera, width, height }, disc, pointer);
+      return named;
     },
+    prepare: map.prepare,
     /** Lets a thrown Moon coast, and eases it back to its true face once the story moves on. */
     step(dt) {
       if (held && !ready()) held = null;
       if (open && (shown > 0.015 || play)) open = false;
       const goal = open ? 1 : 0;
       const lighting = lamp.value !== goal;
-      lamp.value += (goal - lamp.value) * (calm.matches ? 1 : 1 - Math.exp(-dt * 5));
-      if (Math.abs(lamp.value - goal) < 0.004) lamp.value = goal;
-      return turnStep(dt) || lighting;
+      // A steady count; the shader shapes it into a dawn. A slow frame may not skip part of it.
+      const pace = calm.matches ? 1 : Math.min(dt, 0.04) / (open ? 1.8 : 0.9);
+      lamp.value = open ? Math.min(1, lamp.value + pace) : Math.max(0, lamp.value - pace);
+      return follows(dt) || turnStep(dt) || lighting;
     },
   };
+
+  /** Hands over what is owed, most of it at once, so that the first touch and uneven fingers do not jolt the Moon. */
+  function follows(dt) {
+    if (shown > 0.015) owed.x = owed.y = 0;
+    if (!owed.x && !owed.y) return false;
+    const part = calm.matches || Math.hypot(owed.x, owed.y) < 0.0005 ? 1 : 1 - Math.exp(-dt * 28);
+    rotate(owed.x * part, owed.y * part);
+    owed.x *= 1 - part;
+    owed.y *= 1 - part;
+    return true;
+  }
 
   function turnStep(dt) {
       if (shown > 0.015) {
@@ -577,7 +606,10 @@ function createScene(assets) {
   globe = makeGlobe(camera, moon, () => [width, height, tall]);
 
   if (canvas.clientWidth >= 1024 && renderer.capabilities.maxTextureSize >= 8192 && !navigator.connection?.saveData) {
-    sharpenMoon(moon, renderer).then(invalidate, () => {}); // the standard maps stay if this fails
+    const quiet = async () => {
+      while (queued || globe.held() || performance.now() - last < 500) await new Promise((r) => setTimeout(r, 150));
+    };
+    sharpenMoon(moon, renderer, quiet).then(invalidate, () => {}); // the standard maps stay if this fails
   }
 
   let planetsFor = 0;
@@ -658,6 +690,7 @@ function createScene(assets) {
     const open = f.scope;
     scope.toggleAttribute('data-open', open > 0.6);
     scope.inert = open <= 0.6;
+    hood.toggleAttribute('data-open', open > 0.52); // just before, to clear the last words from its place
     if (open > 0.3) {
       const r = lens.getBoundingClientRect();
       const size = r.width * THREE.MathUtils.smoothstep(open, 0.3, 0.9);
@@ -689,6 +722,8 @@ invalidate();
     paintHood();
     canvas.toggleAttribute('data-ready', true);
     hood.toggleAttribute('data-ready', true);
+    brim.toggleAttribute('data-ready', true);
+    document.fonts.ready.then(() => setTimeout(globe.prepare, 200));
   } catch (error) {
     console.error(error);
     $('#no-sky').hidden = false;

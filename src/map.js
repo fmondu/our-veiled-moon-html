@@ -30,18 +30,32 @@ export function makeMap(layer, template) {
   const eye = new Vector3();
   let last = null; // the place that was being pointed at
 
-  function element(p) {
-    if (p.el) return p.el;
+  const build = (p) => {
     p.el = template.content.firstElementChild.cloneNode(true);
     const [dot, name, facts] = p.el.children;
     dot.hidden = p.wide;
     name.textContent = p.name;
     facts.prepend(p.facts);
     p.el.href = wiki(p.article);
-    layer.append(p.el);
+    return p.el;
+  };
+  const gauge = (p) => {
+    const [, name, facts] = p.el.children;
     p.size = [name.offsetWidth, name.offsetHeight];
     p.factsWidth = facts.offsetWidth;
-    return p.el;
+  };
+  const buildDot = (p) => (p.dot = template.content.lastElementChild.cloneNode(true));
+  function element(p) {
+    if (p.el) return;
+    layer.append(build(p));
+    gauge(p);
+  }
+  /** Makes the main names and the dots ahead of time, measured in one go, so that the first turn has nothing to wait for. */
+  function prepare() {
+    const names = places.filter((p) => p.always && !p.el);
+    layer.prepend(...places.filter((p) => p.dotted && !p.dot).map(buildDot));
+    layer.append(...names.map(build));
+    names.forEach(gauge);
   }
   const hide = (p) => {
     if (!p.on) return;
@@ -56,8 +70,7 @@ export function makeMap(layer, template) {
   function mark(p, on) {
     if (!p.dotted || (!on && !p.dotOn && performance.now() > p.dotGone)) return;
     if (!p.dot) {
-      p.dot = template.content.lastElementChild.cloneNode(true);
-      layer.prepend(p.dot);
+      layer.prepend(buildDot(p));
       void p.dot.offsetWidth; // so that it fades in
     }
     if (on !== p.dotOn) {
@@ -153,5 +166,5 @@ export function makeMap(layer, template) {
     for (const p of places) if (p.dotted) mark(p, !p.on && p.facing > 0.22 && !covered(p));
     return places.some((p) => fading(p) || performance.now() < p.dotGone);
   }
-  return { update };
+  return { update, prepare };
 }

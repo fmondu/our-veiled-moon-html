@@ -53,8 +53,41 @@ const surfaceVertex = /* glsl */ `
     gl_Position = projectionMatrix * viewMatrix * w;
   }`;
 
+/**
+ * Brings in a large picture without stopping the page: unpacked in the background, then handed to the graphics chip a
+ * strip at a time. `quiet()` resolves when nobody is moving anything.
+ */
+async function bigTexture(url, srgb, renderer, quiet) {
+  const blob = await (await fetch(url)).blob();
+  const whole = await createImageBitmap(blob, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  const t = new THREE.DataTexture(null, whole.width, whole.height);
+  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  t.wrapS = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 16;
+  t.source.dataReady = false; // only sets the room aside
+  t.needsUpdate = true;
+  await quiet();
+  renderer.initTexture(t);
+  const ROWS = 256;
+  const place = new THREE.Vector2();
+  for (let y = 0; y < whole.height; y += ROWS) {
+    const rows = Math.min(ROWS, whole.height - y);
+    const strip = await createImageBitmap(whole, 0, y, whole.width, rows);
+    await quiet();
+    t.generateMipmaps = y + rows >= whole.height; // the smaller copies are made once, at the end
+    renderer.copyTextureToTexture(new THREE.Texture(strip), t, null, place.set(0, y));
+    strip.close();
+    await new Promise(requestAnimationFrame);
+  }
+  whole.close();
+  return t;
+}
+
 /** Swaps in the sharper Moon maps once they have arrived. */
-export async function sharpenMoon(moon, renderer) {
+export async function sharpenMoon(moon, renderer, quiet) {
   await new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.src = 'js/moon-hd.js';
@@ -63,11 +96,10 @@ export async function sharpenMoon(moon, renderer) {
     document.head.append(script);
   });
   const src = window.VEILED_MOON_HD;
-  const [map, bump] = await Promise.all([texture(src.moonColor, true), texture(src.moonNormal)]);
   delete window.VEILED_MOON_HD;
   const u = moon.material.uniforms;
-  for (const [slot, next] of [[u.map, map], [u.bump, bump]]) {
-    renderer.initTexture(next);
+  for (const [slot, url, srgb] of [[u.map, src.moonColor, true], [u.bump, src.moonNormal, false]]) {
+    const next = await bigTexture(url, srgb, renderer, quiet);
     slot.value.dispose();
     slot.value = next;
   }
@@ -131,7 +163,10 @@ export function makeMoon(assets, shared) {
         vec3 side = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
         vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
         float face = max(dot(R, normalize(eye + up * .5 - side * .5)), 0.);
-        c = mix(c, albedo * (.2 + .75 * face), lamp);
+        // It comes up like a dawn, at once along the shadow's edge and from there across to the far side
+        float day = dot(N, sunDir);
+        float dawn = smoothstep(0., 1., lamp * 2.02 - .5 * (sqrt(day * day + .04) - day));
+        c = mix(c, albedo * (.2 + .75 * face), dawn);
         gl_FragColor = vec4(c, 1.);
         #include <colorspace_fragment>
       }`,

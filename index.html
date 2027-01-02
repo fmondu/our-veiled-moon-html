@@ -109,12 +109,12 @@
 
     <aside id="scope" aria-label="The Moon as seen from Earth" class="group fixed inset-x-6 top-6 z-10 flex items-center gap-5 opacity-0 transition-opacity duration-700 data-open:opacity-100 lg:inset-x-auto lg:top-auto lg:right-12 lg:bottom-10 lg:w-80 lg:flex-col lg:gap-5">
       <div id="lens" class="size-24 min-[360px]:size-32 shrink-0 rounded-full border border-lavender-400/50 in-data-light:border-lavender-700/50 sm:size-44 lg:size-44 xl:size-56 2xl:size-80"></div>
-      <div class="text-sm lg:text-center">
+      <div class="text-xs whitespace-nowrap sm:text-sm lg:text-center">
         <p class="text-lavender-300 in-data-light:text-lavender-700">Seen from Earth</p>
         <p id="out-date" class="mt-1 text-mauve-300 in-data-light:text-mauve-700 tabular-nums"></p>
-        <p class="mt-1 flex flex-wrap gap-x-4 text-mauve-400 in-data-light:text-mauve-600 tabular-nums lg:justify-center">
+        <p class="mt-1 grid grid-cols-[auto_auto] justify-start gap-x-3 gap-y-1 text-mauve-400 in-data-light:text-mauve-600 tabular-nums sm:flex sm:gap-x-4 lg:justify-center">
           <span id="out-lit"></span>
-          <span id="out-km"></span>
+          <span id="out-km" class="order-last col-span-2 sm:order-none"></span>
           <span id="out-stars"></span>
         </p>
         <div role="group" aria-label="Hemisphere you are looking from" class="mt-2 -ml-3 flex lg:ml-0 lg:justify-center">
